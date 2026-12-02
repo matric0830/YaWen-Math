@@ -13,8 +13,7 @@ const CATEGORIES = [
 
 function topic(number, title, options = {}) {
   return {
-    // Published topic numbers can change independently of saved teacher settings.
-    id: options.id || `topic-${number}`,
+    id: `topic-${number}`,
     number: `主題${number}`,
     title,
     tags: options.tags || ["教材建置中"],
@@ -77,30 +76,30 @@ topic("058", "弧度量", { href: "lessons/book3/radian/index.html", status: "pr
       topic("070", "對數函數的圖形"), topic("071", "指數對數函數的應用")
     ]},
     { title: "第三章 平面向量", lessons: [
-      topic("072", "向量的加減運算"), topic("073", "線性組合與三點共線"),
-      topic("074", "向量的內積", { id: "topic-075" }), topic("075", "正射影", { id: "topic-076" }), topic("076", "科西不等式", { id: "topic-077" }), topic("077", "直線參數式", { id: "topic-078" }),
-      topic("078", "二階行列式與面積", { id: "topic-079" }), topic("079", "二階行列式性質", { id: "topic-080" }), topic("080", "克拉馬公式", { id: "topic-081" })
+      topic("072", "向量的加減運算"), topic("073", "向量的線性組合"), topic("074", "三點共線"),
+      topic("075", "向量的內積"), topic("076", "正射影"), topic("077", "科西不等式"), topic("078", "直線參數式"),
+      topic("079", "二階行列式與面積"), topic("080", "二階行列式性質"), topic("081", "克拉馬公式")
     ]}
   ],
   book4: [
     { title: "第一章 空間向量", lessons: [
-      topic("081", "空間概念", { id: "topic-082" }), topic("082", "空間坐標系", { id: "topic-083" }), topic("083", "數B - 球面與經緯度", { id: "topic-084" }),
-      topic("084", "數B - 平面截痕", { id: "topic-085" }), topic("085", "空間向量的概念與應用", { id: "topic-086" }), topic("086", "空間向量的內積與應用", { id: "topic-087" }),
-      topic("087", "數A - 空間向量的外積與應用", { id: "topic-088" }), topic("088", "數A - 三階行列式的概念與性質", { id: "topic-089" })
+      topic("082", "空間概念"), topic("083", "空間坐標系"), topic("084", "數B - 球面與經緯度"),
+      topic("085", "數B - 平面截痕"), topic("086", "空間向量的概念與應用"), topic("087", "空間向量的內積與應用"),
+      topic("088", "數A - 空間向量的外積與應用"), topic("089", "數A - 三階行列式的概念與性質")
     ]},
     { title: "第二章 空間中的平面與直線", lessons: [
-      topic("089", "數A - 平面方程式", { id: "topic-090" }), topic("090", "數A - 空間中，點與平面的關係", { id: "topic-091" }),
-      topic("091", "數A - 空間中，平面與平面的關係", { id: "topic-092" }), topic("092", "數A - 空間中，直線方程式", { id: "topic-093" }),
-      topic("093", "數A - 空間中，平面與直線的關係", { id: "topic-094" }), topic("094", "數A - 空間中，點與直線的關係", { id: "topic-095" }),
-      topic("095", "數A - 空間中，直線與直線的關係", { id: "topic-096" }), topic("096", "數A - 平面與空間的比較", { id: "topic-097" })
+      topic("090", "數A - 平面方程式"), topic("091", "數A - 空間中，點與平面的關係"),
+      topic("092", "數A - 空間中，平面與平面的關係"), topic("093", "數A - 空間中，直線方程式"),
+      topic("094", "數A - 空間中，平面與直線的關係"), topic("095", "數A - 空間中，點與直線的關係"),
+      topic("096", "數A - 空間中，直線與直線的關係"), topic("097", "數A - 平面與空間的比較")
     ]},
     { title: "第三章 條件機率與獨立事件", lessons: [
-      topic("097", "條件機率", { id: "topic-098" }), topic("098", "貝式定理", { id: "topic-099" }), topic("099", "獨立事件", { id: "topic-100" })
+      topic("098", "條件機率"), topic("099", "貝式定理"), topic("100", "獨立事件")
     ]},
     { title: "第四章 矩陣", lessons: [
-      topic("100", "高斯消去法", { id: "topic-101" }), topic("101", "矩陣運算", { id: "topic-102" }), topic("102", "矩陣運算與性質", { id: "topic-103" }),
-      topic("103", "乘法反矩陣", { id: "topic-104" }), topic("104", "轉移矩陣", { id: "topic-105" }), topic("105", "數A - 平面上的線性變換", { id: "topic-106" }),
-      topic("106", "數A - 推移矩陣", { id: "topic-107" }), topic("107", "數A - 旋轉矩陣", { id: "topic-108" }), topic("108", "數A - 鏡射矩陣", { id: "topic-109" })
+      topic("101", "高斯消去法"), topic("102", "矩陣運算"), topic("103", "矩陣運算與性質"),
+      topic("104", "乘法反矩陣"), topic("105", "轉移矩陣"), topic("106", "數A - 平面上的線性變換"),
+      topic("107", "數A - 推移矩陣"), topic("108", "數A - 旋轉矩陣"), topic("109", "數A - 鏡射矩陣")
     ]}
   ]
 };
