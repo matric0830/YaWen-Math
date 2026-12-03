@@ -65,6 +65,24 @@ aside .value-line{min-height:22px;font-size:17px;margin:0}aside .opts{font-size:
 
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}header h1{font-size:clamp(22px,2.5vw,42px)}header .sub{font-size:clamp(13px,1.2vw,20px)}#full{flex:none}main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.eq{font-size:clamp(26px,3vw,52px)}section .controls button{font-size:clamp(14px,1.25vw,22px);padding:8px 12px}aside .panel-content{font-size:clamp(18px,1.5vw,28px)}aside .preset-row button,aside .segment-tabs button{font-size:inherit;min-height:44px}aside .block-title,aside .status,aside .value-line,aside .opts,aside small,aside input[type=number],aside .mathrow{font-size:inherit}aside input[type=number]{width:24%;min-width:60px}aside .opts{grid-template-columns:1fr 1fr}aside .opts label{white-space:normal}aside .value-line{min-height:0}.manual{display:contents}
 @media(max-width:700px) and (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}header .sub{display:none}section{padding:4px}.eq{font-size:25px;margin:0}.controls{margin:2px 0;gap:4px}section .controls button{font-size:12px;padding:5px 7px}aside .panel-content{font-size:16px}aside .preset-row button{min-height:34px}aside{padding:5px 8px}}
+#liveEquation{font-family: "Cambria Math", "STIX Two Math", serif; font-variant-numeric:tabular-nums; display:flex;justify-content:center;align-items:baseline;gap:0; font-size:clamp(18px,2.65vw,46px); min-height:1.65em}
+#liveEquation #eqX,#liveEquation #eqY{display:inline-block;min-width:3.4ch;text-align:right;}
+#liveEquation mjx-container{margin:0!important}
+@media(max-width:700px) and (orientation:portrait){#liveEquation{font-size:clamp(16px,5vw,25px)}}
+
+.fix-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-height:44px}
+.fix-controls button{font-size:inherit;padding:8px 10px;white-space:nowrap;flex:0 0 auto}
+.fix-field{display:flex;align-items:center;gap:5px;min-width:0;flex:1}
+.fix-field[hidden]{display:none!important}
+.fix-field label{white-space:nowrap}
+aside .fix-field input[type=number]{width:100%;min-width:0;max-width:120px}
+@media(max-width:700px){.fix-controls{gap:4px}.fix-controls button{padding:6px 8px}}
+input[type=range]:disabled{opacity:1;cursor:not-allowed;appearance:none;-webkit-appearance:none;background:transparent}
+input[type=range]:disabled::-webkit-slider-runnable-track{height:9px;border-radius:8px;background:linear-gradient(to right,var(--locked-color) 0%,var(--locked-color) var(--locked-pos),#e2e7ed var(--locked-pos),#e2e7ed 100%)}
+input[type=range]:disabled::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;margin-top:-5px;border:2px solid white;border-radius:50%;background:var(--locked-color);box-shadow:0 0 0 1px var(--locked-color)}
+input[type=range]:disabled::-moz-range-track{height:9px;border-radius:8px;background:#e2e7ed}
+input[type=range]:disabled::-moz-range-progress{height:9px;border-radius:8px;background:var(--locked-color)}
+input[type=range]:disabled::-moz-range-thumb{width:16px;height:16px;border:2px solid white;border-radius:50%;background:var(--locked-color);box-shadow:0 0 0 1px var(--locked-color)}button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 <script>
 window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').forEach(n=>n.textContent='\\('+n.dataset.tex+'\\)');return MathJax.startup.defaultPageReady()}},tex:{inlineMath:[['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
@@ -78,13 +96,13 @@ window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').
 </header>
 <main>
   <section>
-    <div class="eq" data-tex="\overrightarrow{OP}=\color{#1f4fd4}{x\overrightarrow{OA}}+\color{#d23450}{y\overrightarrow{OB}}">
-      <math xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mi>OP</mi></mrow><mo>→</mo></mover><mo>=</mo><mstyle mathcolor="#1f4fd4"><mi>x</mi><mover accent="true"><mrow><mi>OA</mi></mrow><mo>→</mo></mover></mstyle><mo>+</mo><mstyle mathcolor="#d23450"><mi>y</mi><mover accent="true"><mrow><mi>OB</mi></mrow><mo>→</mo></mover></mstyle></math>
+    <div class="eq" id="liveEquation" style="white-space:nowrap;flex-shrink:0">
+      <span data-tex="\overrightarrow{OP}="><math><mover accent="true"><mi>OP</mi><mo>→</mo></mover><mo>=</mo></math></span><span class="x" id="eqX"></span><span data-tex="\color{#1f4fd4}{\overrightarrow{OA}}+"><math><mstyle mathcolor="#1f4fd4"><mover accent="true"><mi>OA</mi><mo>→</mo></mover></mstyle><mo>+</mo></math></span><span class="y" id="eqY"></span><span data-tex="\color{#d23450}{\overrightarrow{OB}}"><math><mstyle mathcolor="#d23450"><mover accent="true"><mi>OB</mi><mo>→</mo></mover></mstyle></math></span>
     </div>
     <div class="controls">
       <button id="playX">播放 x</button>
       <button id="playY">播放 y</button>
-      <button id="playBoth">掃描範圍</button>
+      <button id="scanRange">掃描範圍</button>
       <button id="stop">暫停</button>
       <button id="clear">清除痕跡</button>
       <button id="zin">＋</button>
@@ -95,35 +113,29 @@ window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').
   </section>
   <aside>
     <div class="panel-content">
-    <div class="preset-row">
-      <button id="ex1">線段</button>
-      <button id="ex2">平行四邊形</button>
-      <button id="reset">自由探索</button>
-    </div>
-    <div class="status" id="status"></div>
-    <div id="segmentPanel" class="segment-panel" hidden>
-      <div class="segment-tabs"><button id="tabX">固定 x</button><button id="tabY">固定 y</button></div>
-      <div id="rowX" class="fixed-row"><math><mi>x</mi><mo>=</mo></math><input id="fixedX" type="number" step="any" value="2" aria-label="固定 x 的數值"></div>
-      <div id="rowY" class="fixed-row" hidden><math><mi>y</mi><mo>=</mo></math><input id="fixedY" type="number" step="any" value="1" aria-label="固定 y 的數值"></div>
-    </div>
+    <div class="status" id="status"><span data-tex="\overrightarrow{OP}=x\overrightarrow{OA}+y\overrightarrow{OB}"><math><mover accent="true"><mi>OP</mi><mo>→</mo></mover><mo>=</mo><mi>x</mi><mover accent="true"><mi>OA</mi><mo>→</mo></mover><mo>+</mo><mi>y</mi><mover accent="true"><mi>OB</mi><mo>→</mo></mover></math></span></div>
     <div class="manual"><hr>
-    <div class="block-title x">x 係數</div>
+    <div class="fix-controls">
+      <button id="fixBtnX" class="x" aria-pressed="false">固定 x</button>
+      <button id="fixBtnY" class="y" aria-pressed="false">固定 y</button>
+      <div id="fixFieldX" class="fix-field x" hidden><label for="fixedX"><math><mi>x</mi><mo>=</mo></math></label><input id="fixedX" type="number" step="any" value="0.5"></div>
+      <div id="fixFieldY" class="fix-field y" hidden><label for="fixedY"><math><mi>y</mi><mo>=</mo></math></label><input id="fixedY" type="number" step="any" value="-1.8"></div>
+    </div><hr>
+    <div class="block-title x" id="xTitle"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo></math> <span id="xTitleVal">0</span></div>
     <div class="mathrow tight">
-      <input id="xmin" type="number" step="0.1" value="0">
+      <input id="xmin" type="number" step="0.1" value="-1">
       <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>≤</mo><mi>x</mi><mo>≤</mo></math>
-      <input id="xmax" type="number" step="0.1" value="2">
+      <input id="xmax" type="number" step="0.1" value="3">
     </div>
-    <input id="x" class="x" type="range" min="0" max="2" step="0.01" value="1">
-    <div class="value-line x"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo></math><output id="xval"></output></div>
+    <input id="x" class="x" type="range" min="-1" max="3" step="0.01" value="0.5">
     <hr>
-    <div class="block-title y">y 係數</div>
+    <div class="block-title y" id="yTitle"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo></math> <span id="yTitleVal">0</span></div>
     <div class="mathrow tight">
-      <input id="ymin" type="number" step="0.1" value="0">
+      <input id="ymin" type="number" step="0.1" value="-2">
       <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>≤</mo><mi>y</mi><mo>≤</mo></math>
-      <input id="ymax" type="number" step="0.1" value="1">
+      <input id="ymax" type="number" step="0.1" value="2">
     </div>
-    <input id="y" class="y" type="range" min="0" max="1" step="0.01" value="0.5">
-    <div class="value-line y"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo></math><output id="yval"></output></div>
+    <input id="y" class="y" type="range" min="-2" max="2" step="0.01" value="-1.8">
     <hr>
     <div class="opts">
       <label><input type="checkbox" id="trace" checked>顯示移動痕跡</label>
@@ -131,13 +143,13 @@ window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').
       <label><input type="checkbox" id="grid" checked>顯示斜格線</label>
       <label><input type="checkbox" id="decomp" checked>顯示向量分解</label>
     </div>
-    <div style="margin-top:5px"><small>拖曳圖中的 A、B 可改變基底向量。先預測圖形，再勾選「顯示所有可能範圍」。</small></div></div>
+    <div style="margin-top:5px"><small>拖曳圖形空白處可平移全圖；拖曳 A、B 可改變基底向量。</small></div></div>
     </div>
   </aside>
 </main>
 <script>
 const $=id=>document.getElementById(id),svg=$('plot');
-let A=[1.5,.32],B=[.48,1.32],scale=100,origin=[270,410],history=[],mode='',last=0,phase=0,drag='';
+let A=[1.5,.32],B=[.48,1.32],scale=100,origin=[270,410],history=[],mode='',last=0,phase=0,drag='',panLast=null,activePointer=null;
 const ns='http://www.w3.org/2000/svg';
 function el(tag,attrs={},txt){let n=document.createElementNS(ns,tag);for(let k in attrs)n.setAttribute(k,attrs[k]);if(txt!=null)n.textContent=txt;svg.append(n);return n}
 const pt=(x,y)=>[origin[0]+scale*(x*A[0]+y*B[0]),origin[1]-scale*(x*A[1]+y*B[1])];
@@ -146,10 +158,29 @@ function label(p,t,c='#17243a',dx=9,dy=-12){el('text',{x:p[0]+dx,y:p[1]+dy,fill:
 function dot(p,c,r=6){return el('circle',{cx:p[0],cy:p[1],r,fill:c,stroke:'white','stroke-width':1.5})}
 function bounds(){return ['xmin','xmax','ymin','ymax'].map(k=>Number($(k).value))}
 function fmt(v){return String(Math.round(v*100)/100)}
+function updateEquation(x,y){
+  for(const [id,v] of [['eqX',x],['eqY',y]]){
+    const n=$(id), t=fmt(v).replace('-', '−');
+    const value=Number(fmt(v))<0?'('+t+')':t;
+    if(n.dataset.value!==value){n.dataset.value=value;n.textContent=value;}
+  }
+}
+let fixedAxis='', savedBounds=null;
+let sweep=null;
 function sync(){
+  if(fixedAxis){const f=$(fixedAxis==='x'?'fixedX':'fixedY');if(Number.isFinite(f.valueAsNumber)){for(const suffix of ['min','max']) $(fixedAxis+suffix).value=f.value;}}
   let [a,b,c,d]=bounds();
   if(![a,b,c,d].every(Number.isFinite)||a>b||c>d){$('status').textContent='請確認下界不大於上界';return false}
-  for(let [k,l,h] of [['x',a,b],['y',c,d]]){let r=$(k),v=Number(r.value);r.min=l;r.max=h;r.step='any';r.value=Math.min(h,Math.max(l,v));r.disabled=l===h}
+  for(let [k,l,h] of [['x',a,b],['y',c,d]]){
+    const r=$(k);let v=Number(r.value);
+    if(fixedAxis===k){const f=$(k==='x'?'fixedX':'fixedY');if(Number.isFinite(f.valueAsNumber))v=f.valueAsNumber;}
+    v=Math.min(h,Math.max(l,v));
+    r.min=l;r.max=h;r.step='any';r.value=String(v);
+    r.style.setProperty('--locked-pos',`${h===l?50:100*(v-l)/(h-l)}%`);
+    r.style.setProperty('--locked-color',k==='x'?'#1f4fd4':'#d23450');
+    r.disabled=l===h||fixedAxis===k;
+  }
+  $('playX').disabled=fixedAxis==='x'||a===b;$('playY').disabled=fixedAxis==='y'||c===d;
   return true
 }
 function fit(){
@@ -162,7 +193,7 @@ function fit(){
 function draw(record=true){
   if(!sync())return;
   let [a,b,c,d]=bounds(),x=+$('x').value,y=+$('y').value;
-  $('xval').value=fmt(x);$('yval').value=fmt(y);svg.replaceChildren();
+  $('xTitleVal').textContent=fmt(x);$('yTitleVal').textContent=fmt(y);updateEquation(x,y);svg.replaceChildren();
   let defs=el('defs');
   for(let [id,color] of [['blue','#1f4fd4'],['red','#d23450'],['green','#16803b']]){
     let m=document.createElementNS(ns,'marker');
@@ -182,6 +213,17 @@ function draw(record=true){
     else if(a===b||c===d)line(corners[0],corners[2],'#86cfa2',9);
     else el('polygon',{points:corners.map(p=>p.join(',')).join(' '),fill:'#b8e9c8','fill-opacity':.55,stroke:'#16803b','stroke-width':2})
   }
+  if(sweep&&$('trace').checked){
+    const q=sweep, xx=i=>q.rows===1?q.a:q.a+(q.b-q.a)*i/(q.rows-1);
+    const completed=q.done?q.rows:q.row;
+    if(completed>0&&q.rows>1&&q.c!==q.d){
+      const edge=xx(completed-1);
+      if(edge!==q.a)el('polygon',{points:[pt(q.a,q.c),pt(edge,q.c),pt(edge,q.d),pt(q.a,q.d)].map(p=>p.join(',')).join(' '),fill:'#b8e9c8','fill-opacity':.55,stroke:'none'});
+    }
+    for(let i=0;i<completed;i++)line(pt(xx(i),q.c),pt(xx(i),q.d),'#69c900',2.5);
+    if(!q.done){const start=q.row%2?q.d:q.c, end=q.c+(q.d-q.c)*(q.row%2?1-q.f:q.f);line(pt(xx(q.row),start),pt(xx(q.row),end),'#16803b',4);}
+    if(q.done&&q.a!==q.b&&q.c!==q.d)el('polygon',{points:[pt(q.a,q.c),pt(q.b,q.c),pt(q.b,q.d),pt(q.a,q.d)].map(p=>p.join(',')).join(' '),fill:'none',stroke:'#16803b','stroke-width':2});
+  }
   if(record&&$('trace').checked){
     let q=history.at(-1);
     if(!q||Math.hypot(q[0]-x,q[1]-y)>.005)history.push([x,y]);
@@ -190,11 +232,16 @@ function draw(record=true){
   line(O,pt(1,0),'#1f4fd4',4,'','blue');
   line(O,pt(0,1),'#d23450',4,'','red');
   if($('decomp').checked){
-    line(O,X,'#1f4fd4',3,'7 5');
-    line(X,P,'#d23450',3,'7 5','red');
-    line(Y,P,'#1f4fd4',2,'5 6');
-    line(O,Y,'#d23450',2,'5 6');
-    label(X,fmt(x),'#1f4fd4',8,22)
+    if(Math.abs(x)>1e-9)line(O,X,'#1f4fd4',3,'7 5','blue');
+    if(Math.abs(y)>1e-9)line(X,P,'#d23450',3,'7 5','red');
+    const coefficientLabel=(a,b,value,color,side)=>{
+      const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+      let nx=len>1?-dy/len:0,ny=len>1?dx/len:1;
+      if(color==='#d23450'){if(nx<0){nx=-nx;ny=-ny;} if(Math.abs(nx)<.15){nx=1;ny=0;}}
+      el('text',{x:(a[0]+b[0])/2+side*nx*20,y:(a[1]+b[1])/2+side*ny*20,fill:color,'font-size':17,'font-weight':600,'text-anchor':'middle','dominant-baseline':'middle','paint-order':'stroke',stroke:'white','stroke-width':4},fmt(value));
+    };
+    coefficientLabel(O,X,x,'#1f4fd4',1);
+    coefficientLabel(X,P,y,'#d23450',1);
   }
   if(Math.hypot(P[0]-O[0],P[1]-O[1])>1)line(O,P,'#16803b',4,'','green');
   if($('trace').checked){
@@ -209,51 +256,77 @@ function draw(record=true){
   }
   dot(O,'#17243a',5);label(O,'O','#17243a',-22,22);
   for(let [k,p,col] of [['A',pt(1,0),'#1f4fd4'],['B',pt(0,1),'#d23450']]){
-    let n=dot(p,col,8);n.style.cursor='grab';n.addEventListener('pointerdown',e=>{drag=k;svg.setPointerCapture(e.pointerId)});label(p,k,col)
+    let n=dot(p,col,8);n.style.cursor='grab';n.addEventListener('pointerdown',e=>{if(activePointer!==null)return;e.stopPropagation();drag=k;activePointer=e.pointerId;svg.setPointerCapture(e.pointerId)});label(p,k,col)
   }
   dot(P,'#16803b',8);label(P,'P','#16803b',10,24);
-  $('status').textContent=$('region').checked
-    ? `目前：x = ${fmt(x)}，y = ${fmt(y)} · `+(a===b&&c===d?'一個點':a===b||c===d?'線段':'平行四邊形')
-    : `目前：x = ${fmt(x)}，y = ${fmt(y)}`
+  if(!$('status').querySelector('span[data-tex],mjx-container')){ $('status').innerHTML='<span data-tex="\\overrightarrow{OP}=x\\overrightarrow{OA}+y\\overrightarrow{OB}"><math><mover accent="true"><mi>OP</mi><mo>→</mo></mover><mo>=</mo><mi>x</mi><mover accent="true"><mi>OA</mi><mo>→</mo></mover><mo>+</mo><mi>y</mi><mover accent="true"><mi>OB</mi><mo>→</mo></mover></math></span>';
+  if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise([$('status')]).catch(()=>{});}}
 }
 function stop(){mode=''}
-function preset(a,b,c,d,x,y){
-  stop();history=[];
-  for(let [k,v] of Object.entries({xmin:a,xmax:b,ymin:c,ymax:d}))$(k).value=v;
-  sync();$('x').value=x;$('y').value=y;$('region').checked=false;fit()
-}
-let activePage='free',fixedAxis='x';
-function page(p){activePage=p;$('segmentPanel').hidden=p!=='segment';for(let [id,key] of [['ex1','segment'],['ex2','para'],['reset','free']])$(id).classList.toggle('selected',p===key);for(let k of ['xmin','xmax','ymin','ymax'])$(k).disabled=p==='segment'&&k[0]===fixedAxis}
-function chooseAxis(axis){fixedAxis=axis;page('segment');$('rowX').hidden=axis!=='x';$('rowY').hidden=axis!=='y';$('tabX').classList.toggle('selected',axis==='x');$('tabY').classList.toggle('selected',axis==='y');let v=Number($(axis==='x'?'fixedX':'fixedY').value);if(axis==='x')preset(v,v,0,1,v,0);else preset(0,2,v,v,0,v)}
-function changeFixed(axis){let f=$(axis==='x'?'fixedX':'fixedY');if(f.value.trim()===''||!Number.isFinite(Number(f.value)))return;let v=Number(f.value),[a,b,c,d]=bounds();if(axis==='x')preset(v,v,c,d,v,+$('y').value);else preset(a,b,v,v,+$('x').value,v)}
-$('ex1').onclick=()=>chooseAxis(fixedAxis);$('tabX').onclick=()=>chooseAxis('x');$('tabY').onclick=()=>chooseAxis('y');$('fixedX').onchange=()=>changeFixed('x');$('fixedY').onchange=()=>changeFixed('y');
-$('ex2').onclick=()=>{page('para');preset(0,2,0,1,0,0)};
-$('reset').onclick=()=>{page('free');preset(-1,3,-2,2,.5,-1.8)};
-for(let k of ['xmin','xmax','ymin','ymax']) $(k).onchange=()=>{stop();history=[];if(sync())fit()};
+for(let k of ['xmin','xmax','ymin','ymax']) $(k).onchange=()=>{stop();history=[];sweep=null;if(sync())fit()};
 for(let k of ['x','y']) $(k).oninput=()=>{stop();draw()};
 for(let k of ['trace','region','grid','decomp']) $(k).onchange=()=>draw(false);
-$('clear').onclick=()=>{history=[];draw(false)};
+$('clear').onclick=()=>{stop();history=[];sweep=null;draw(false)};
 $('stop').onclick=stop;$('fit').onclick=fit;
 $('zin').onclick=()=>{scale*=1.15;draw(false)};$('zout').onclick=()=>{scale/=1.15;draw(false)};
-for(let [id,m] of [['playX','x'],['playY','y'],['playBoth','both']]) $(id).onclick=()=>{if(sync()){mode=m;phase=0;last=performance.now()}};
+for(let [id,m] of [['playX','x'],['playY','y']]) $(id).onclick=()=>{if(sync()&&fixedAxis!==m){mode=m;phase=0;last=performance.now()}};
+function selectFixed(axis){
+  if(axis!==fixedAxis){
+    sweep=null;
+    if(fixedAxis&&savedBounds){for(const [i,suffix] of ['min','max'].entries()){const n=$(fixedAxis+suffix);n.value=savedBounds[i];n.disabled=false;}}
+    savedBounds=null;
+    if(axis){savedBounds=['min','max'].map(suffix=>$(axis+suffix).value);const f=$(axis==='x'?'fixedX':'fixedY');if(!Number.isFinite(f.valueAsNumber))f.value=$(axis).value;for(const suffix of ['min','max']){const n=$(axis+suffix);n.value=f.value;n.disabled=true;}}
+  }
+  fixedAxis=axis;
+  for(const k of ['X','Y']){
+    const on=k.toLowerCase()===axis;
+    $('fixBtn'+k).classList.toggle('selected',on);
+    $('fixBtn'+k).setAttribute('aria-pressed',String(on));
+    $('fixField'+k).hidden=!on;
+  }
+  draw(false);fitPanel();
+}
+$('fixBtnX').onclick=()=>{stop();selectFixed(fixedAxis==='x'?'':'x');};
+$('fixBtnY').onclick=()=>{stop();selectFixed(fixedAxis==='y'?'':'y');};
+function startScan(){
+  stop();if(!sync())return;
+  const [a,b,c,d]=bounds();
+  history=[]; $('trace').checked=true;
+  sweep={a,b,c,d,row:0,f:0,rows:a===b?1:25,done:false};
+  $('x').value=a;$('y').value=c;
+  last=performance.now();mode='scanRange';draw(false);
+}
+$('scanRange').onclick=startScan;
+for(const axis of ['x','y']) {const f=$(axis==='x'?'fixedX':'fixedY');f.oninput=()=>{if(fixedAxis===axis&&Number.isFinite(f.valueAsNumber)){stop();sweep=null;draw();}};f.onchange=()=>{stop();if(sync()){f.value=$(axis).value;draw();}};}
 function animate(t){
   if(mode&&t-last>35){
-    last=t;let [a,b,c,d]=bounds();phase+=.018;let f=1-Math.abs(phase%2-1);
-    if(mode==='x'||mode==='both') $('x').value=a+(b-a)*f;
+    last=t;let [a,b,c,d]=bounds();phase+=.012;let f=1-Math.abs(phase%2-1);
+    if(mode==='x') $('x').value=a+(b-a)*f;
     if(mode==='y') $('y').value=c+(d-c)*f;
-    if(mode==='both') $('y').value=c+(d-c)*Math.min(1,Math.floor(phase)/16);
-    draw();if(mode==='both'&&phase>=17)stop()
+    if(mode==='scanRange'&&sweep){
+      const q=sweep;
+      if(q.f>=1){if(q.row+1>=q.rows){q.done=true;stop();draw(false);requestAnimationFrame(animate);return;}q.row++;q.f=0;}
+      else q.f=Math.min(1,q.f+(q.rows===1?.023:.093));
+      $('x').value=q.rows===1?q.a:q.a+(q.b-q.a)*q.row/(q.rows-1);
+      $('y').value=q.c+(q.d-q.c)*(q.row%2?1-q.f:q.f);
+      draw(false);
+    }else draw();
   }
   requestAnimationFrame(animate)
 }
+function localPoint(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.style.cursor='grab';
+svg.addEventListener('pointerdown',e=>{if(activePointer!==null||e.button!==0)return;drag='pan';activePointer=e.pointerId;panLast=localPoint(e);svg.style.cursor='grabbing';svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());
+  if(!drag||e.pointerId!==activePointer)return;
+  let p=localPoint(e);
+  if(drag==='pan'){origin[0]+=p.x-panLast.x;origin[1]+=p.y-panLast.y;panLast=p;draw(false);return;}
   let v=[(p.x-origin[0])/scale,(origin[1]-p.y)/scale],other=drag==='A'?B:A;
   if(Math.hypot(...v)<.2||Math.abs(v[0]*other[1]-v[1]*other[0])<.15)return;
   if(drag==='A')A=v;else B=v;draw(false)
 });
-svg.addEventListener('pointerup',()=>drag='');svg.addEventListener('pointercancel',()=>drag='');
+function endDrag(e){if(e.pointerId!==activePointer)return;drag='';panLast=null;activePointer=null;svg.style.cursor='grab'}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(event,endDrag);
 const panel=document.querySelector('.panel-content');
 let layoutPending=false;
 function fitPanel(){
@@ -264,11 +337,10 @@ function fitPanel(){
   });
 }
 new ResizeObserver(fitPanel).observe(document.querySelector('aside'));
-new MutationObserver(fitPanel).observe(document.getElementById('segmentPanel'),{attributes:true,subtree:true,attributeFilter:['hidden','class']});
 new ResizeObserver(fitPanel).observe(document.getElementById('status'));
 if(document.fonts)document.fonts.ready.then(fitPanel);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').textContent='請使用瀏覽器全螢幕'}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';fitPanel()});
-fit();fitPanel();requestAnimationFrame(animate);
+fit();origin[0]-=45;origin[1]+=32;draw(false);fitPanel();requestAnimationFrame(animate);
 </script>
 </body>
 </html>
