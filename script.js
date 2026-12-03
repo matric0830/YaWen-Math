@@ -76,7 +76,7 @@ topic("058", "弧度量", { href: "lessons/book3/radian/index.html", status: "pr
       topic("070", "對數函數的圖形"), topic("071", "指數對數函數的應用")
     ]},
     { title: "第三章 平面向量", lessons: [
-      topic("072", "向量的加減運算"), topic("073", "向量的線性組合"), topic("074", "三點共線", { href: "lessons/book3/linear_collinearity.html", status: "ready", tags: ["互動動畫", "學測挑戰"] }),
+      topic("072", "向量的加減運算"), topic("073", "向量的線性組合", { href: "lessons/book3/vector_range.html", status: "ready", tags: ["互動教具"] }), topic("074", "三點共線", { href: "lessons/book3/linear_collinearity.html", status: "ready", tags: ["互動動畫", "學測挑戰"] }),
       topic("075", "向量的內積"), topic("076", "正射影"), topic("077", "科西不等式"), topic("078", "直線參數式"),
       topic("079", "二階行列式與面積"), topic("080", "二階行列式性質"), topic("081", "克拉馬公式")
     ]}
