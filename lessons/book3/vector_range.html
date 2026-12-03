@@ -62,6 +62,9 @@ aside .segment-panel{margin-bottom:3px}aside .segment-tabs{margin-bottom:4px}asi
 aside hr{margin:5px 0}aside .block-title{margin:0 0 3px;font-size:19px}
 aside input[type=number]{padding:4px 7px;font-size:17px}aside input[type=range]{height:19px;margin:2px 0}
 aside .value-line{min-height:22px;font-size:17px;margin:0}aside .opts{font-size:15px;gap:5px 10px;margin-top:2px}aside small{font-size:12px;line-height:1.35}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}header h1{font-size:clamp(22px,2.5vw,42px)}header .sub{font-size:clamp(13px,1.2vw,20px)}#full{flex:none}main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.eq{font-size:clamp(26px,3vw,52px)}section .controls button{font-size:clamp(14px,1.25vw,22px);padding:8px 12px}aside .panel-content{font-size:clamp(18px,1.5vw,28px)}aside .preset-row button,aside .segment-tabs button{font-size:inherit;min-height:44px}aside .block-title,aside .status,aside .value-line,aside .opts,aside small,aside input[type=number],aside .mathrow{font-size:inherit}aside input[type=number]{width:24%;min-width:60px}aside .opts{grid-template-columns:1fr 1fr}aside .opts label{white-space:normal}aside .value-line{min-height:0}.manual{display:contents}
+@media(max-width:700px) and (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}header .sub{display:none}section{padding:4px}.eq{font-size:25px;margin:0}.controls{margin:2px 0;gap:4px}section .controls button{font-size:12px;padding:5px 7px}aside .panel-content{font-size:16px}aside .preset-row button{min-height:34px}aside{padding:5px 8px}}
 </style>
 <script>
 window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').forEach(n=>n.textContent='\\('+n.dataset.tex+'\\)');return MathJax.startup.defaultPageReady()}},tex:{inlineMath:[['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
@@ -70,8 +73,8 @@ window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').
 </head>
 <body>
 <header>
-  <h1>向量的線性組合</h1>
-  <div class="sub">改變係數，觀察點 <b>P</b> 的移動與所有可能位置</div>
+  <div><h1>向量的線性組合</h1>
+  <div class="sub">改變係數，觀察點 <b>P</b> 的移動與所有可能位置</div></div><button id="full">全螢幕</button>
 </header>
 <main>
   <section>
@@ -103,7 +106,7 @@ window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').
       <div id="rowX" class="fixed-row"><math><mi>x</mi><mo>=</mo></math><input id="fixedX" type="number" step="any" value="2" aria-label="固定 x 的數值"></div>
       <div id="rowY" class="fixed-row" hidden><math><mi>y</mi><mo>=</mo></math><input id="fixedY" type="number" step="any" value="1" aria-label="固定 y 的數值"></div>
     </div>
-    <hr>
+    <div class="manual"><hr>
     <div class="block-title x">x 係數</div>
     <div class="mathrow tight">
       <input id="xmin" type="number" step="0.1" value="0">
@@ -128,7 +131,7 @@ window.MathJax={startup:{pageReady:()=>{document.querySelectorAll('[data-tex]').
       <label><input type="checkbox" id="grid" checked>顯示斜格線</label>
       <label><input type="checkbox" id="decomp" checked>顯示向量分解</label>
     </div>
-    <div style="margin-top:5px"><small>拖曳圖中的 A、B 可改變基底向量。先預測圖形，再勾選「顯示所有可能範圍」。</small></div>
+    <div style="margin-top:5px"><small>拖曳圖中的 A、B 可改變基底向量。先預測圖形，再勾選「顯示所有可能範圍」。</small></div></div>
     </div>
   </aside>
 </main>
@@ -152,7 +155,7 @@ function sync(){
 function fit(){
   let [a,b,c,d]=bounds(),ps=[[0,0],[1,0],[0,1],[a,c],[a,d],[b,c],[b,d]].map(([x,y])=>[x*A[0]+y*B[0],x*A[1]+y*B[1]]);
   let xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),lo=Math.min(...xs),hi=Math.max(...xs),bot=Math.min(...ys),top=Math.max(...ys);
-  scale=Math.min(125,720/Math.max(hi-lo,1),460/Math.max(top-bot,1));
+  scale=Math.min(260,720/Math.max(hi-lo,1),460/Math.max(top-bot,1));
   origin=[450-scale*(lo+hi)/2,305+scale*(bot+top)/2];
   draw(false)
 }
@@ -264,6 +267,7 @@ new ResizeObserver(fitPanel).observe(document.querySelector('aside'));
 new MutationObserver(fitPanel).observe(document.getElementById('segmentPanel'),{attributes:true,subtree:true,attributeFilter:['hidden','class']});
 new ResizeObserver(fitPanel).observe(document.getElementById('status'));
 if(document.fonts)document.fonts.ready.then(fitPanel);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').textContent='請使用瀏覽器全螢幕'}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';fitPanel()});
 fit();fitPanel();requestAnimationFrame(animate);
 </script>
 </body>
