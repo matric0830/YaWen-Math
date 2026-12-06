@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>向量的內積</title>
+<style>
+:root{--ink:#172338;--muted:#526478;--blue:#2456c8;--pink:#b3235d;--gold:#946007;--bg:#f0f3f5;--line:#dce1e7}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font:clamp(16px,1.55vw,27px)/1.35 system-ui,"Microsoft JhengHei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:white;padding:6px clamp(8px,1.3vw,24px);gap:8px}
+h1{font-size:clamp(24px,3vw,51px);margin:0}
+button,input{font:inherit;color:var(--ink)}
+button{min-height:44px;border:1px solid #b9c6d8;border-radius:10px;background:#f2f6fb;padding:4px .65em;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button[aria-pressed=true],button.primary{background:var(--blue);border-color:var(--blue);color:white}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #a56b09;outline-offset:2px}
+.actions{display:flex;justify-content:center;align-items:center;gap:5px}
+.actions button{min-width:44px;padding-inline:.45em}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px;padding:8px;min-height:0}
+.card{background:white;border:1px solid var(--line);border-radius:15px;min-width:0;min-height:0}
+.graph{display:grid;grid-template-rows:minmax(0,1fr)}
+svg.panning,svg.panning *{cursor:grabbing!important}
+#plot{position:relative;min-height:0}
+svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}
+.label{position:absolute;pointer-events:none;font-size:clamp(17px,2.5vmin,32px);background:#fffffff0;border-radius:5px;padding:0 3px;white-space:nowrap}
+.panel{padding:clamp(8px,1vw,18px);display:flex;flex-direction:column;gap:clamp(5px,1vh,13px)}
+.a{color:var(--blue)}.b{color:var(--pink)}.projection{color:var(--gold)}
+math{font-family:"Cambria Math","STIX Two Math",math;font-size:1.14em;vertical-align:middle}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.metrics>.vector-card{display:flex;align-items:center}
+.metrics>div,.formula{background:#eef3f9;border-radius:9px;padding:.27em .4em}
+.metrics small{display:block;color:var(--muted);font-size:.8em}
+.metrics output{min-height:1.7em;display:flex;align-items:center}
+#answer{min-height:3.45em;display:grid;align-content:center;gap:.48em}
+#answer>math{font-size:1.65em;justify-self:center}
+#answer>small{font-size:1.08em}
+#answer:empty{visibility:hidden}
+#switch{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px) and (orientation:portrait){
+ body{font-size:clamp(16px,2.65vw,24px)}
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr);gap:5px;padding:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body{font-size:clamp(14px,3.9vh,18px)}
+ main{gap:5px;padding:5px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .panel{gap:4px;padding:6px}
+ #answer{min-height:2.9em}
+}
+@media(max-height:375px) and (orientation:landscape),(max-height:740px) and (orientation:portrait){
+ #switch{display:inline-block}
+ body[data-view=graph] main,body[data-view=panel] main{grid-template-columns:1fr;grid-template-rows:1fr}
+ body[data-view=graph] .panel,body[data-view=panel] .graph{display:none}
+}
+@media(max-height:375px) and (orientation:landscape){
+ body[data-view=auto] main{grid-template-columns:1fr}
+ body[data-view=auto] .panel{display:none}
+}
+</style>
+</head>
+<body data-view="auto">
+<header><h1>向量的內積</h1><div><button id="switch">切換圖文</button> <button id="full">全螢幕</button></div></header>
+<main>
+<section class="card graph" aria-label="向量座標圖">
+<div id="plot">
+<svg id="svg" aria-label="拖曳藍色或粉紅色端點改變向量，拖曳空白處平移座標圖"></svg>
+<span id="labelA" class="label a"></span><span id="labelB" class="label b"></span><span id="labelTheta" class="label"></span>
+</div>
+</section>
+<section class="card panel" aria-label="教學與操作">
+<div class="metrics" id="metrics">
+<div id="givenA" class="a vector-card"></div>
+<div class="projection"><small>在 <math><mover accent="true"><mi>a</mi><mo>→</mo></mover></math> 的投影量</small><output id="scalar"></output></div>
+<div id="givenB" class="b vector-card"></div>
+<div><small>夾角</small><output id="angle"></output></div>
+</div>
+<div class="actions" aria-label="內積與圖形控制">
+<button id="reveal" class="primary" aria-pressed="false">顯示內積</button>
+<button id="project" aria-pressed="false">投影</button>
+<button id="grid" aria-pressed="true">格線</button>
+<button id="reset">重置</button>
+</div>
+<div class="formula" id="answer"></div>
+</section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const origin = [0, 0];
+const coordinateLimit = 30;
+const state = {a:[5,0], b:[4,4], grid:true, projection:false, reveal:false};
+const colors = {a:'#2456c8', b:'#b3235d', p:'#946007'};
+const math = content => '<math>' + content + '</math>';
+const mi = v => '<mi>' + v + '</mi>';
+const mn = v => '<mn>' + String(v).replace('-', '−') + '</mn>';
+const op = v => '<mo>' + v + '</mo>';
+const row = (...parts) => '<mrow>' + parts.join('') + '</mrow>';
+const vector = v => '<mover accent="true">' + mi(v) + op('→') + '</mover>';
+const frac = (n,d) => '<mfrac>' + row(n) + row(d) + '</mfrac>';
+const equals = op('=');
+const product = vector('a') + op('⋅') + vector('b');
+const pair = ([x,y]) => row(op('('), mn(x), op(','), mn(y), op(')'));
+const put = (id, value) => { $(id).innerHTML = math(value); };
+const gcd = (a,b) => b ? gcd(b,a%b) : Math.abs(a);
+const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+function calculate(){
+  const [ax,ay] = state.a, [bx,by] = state.b;
+  const square = ax*ax + ay*ay, dot = ax*bx + ay*by, det = ax*by - ay*bx;
+  const angle = square && (bx || by) ? Math.atan2(Math.abs(det),dot)*180/Math.PI : null;
+  const foot = square ? [ax*dot/square,ay*dot/square] : null;
+  return {square,dot,det,angle,foot};
+}
+function projectionValue(square,dot){
+  if(!square) return '<mtext>未定義</mtext>';
+  if(!dot) return mn(0);
+  let factor=1, radical=square;
+  for(let i=2;i*i<=radical;i++){
+    while(radical%(i*i)===0){factor*=i;radical/=i*i;}
+  }
+  const denominator=factor*radical, divisor=gcd(dot,denominator);
+  const coefficient=Math.abs(dot/divisor), bottom=denominator/divisor;
+  const top=(coefficient===1 && radical!==1 ? '' : mn(coefficient)) +
+    (radical===1 ? '' : '<msqrt>'+mn(radical)+'</msqrt>');
+  return (dot<0?op('−'):'')+(bottom===1?top:frac(top,mn(bottom)));
+}
+const compact = matchMedia('(max-height: 375px) and (orientation: landscape)');
+function isProjection(){return state.projection;}
+function pressed(id,value){$(id).setAttribute('aria-pressed',String(value));}
+function update(){
+  const {square,dot,angle}=calculate();
+  put('givenA',vector('a')+equals+pair(state.a));
+  put('givenB',vector('b')+equals+pair(state.b));
+  put('angle',angle===null ? '<mtext>未定義</mtext>' : mi('θ')+op(Number.isInteger(angle)?'=':'≈')+mn(+angle.toFixed(1))+op('°'));
+  put('scalar',isProjection()?projectionValue(square,dot):op('—'));
+  $('reveal').textContent=state.reveal?'隱藏內積':'顯示內積';
+  pressed('reveal',state.reveal);
+  pressed('grid',state.grid);
+  pressed('project',isProjection());
+  let answer='';
+  if(state.reveal){
+    const relation=angle===null?'有零向量，夾角未定義。':dot>0?'夾角小於 90°，內積為正。':dot<0?'夾角大於 90°，內積為負。':'兩向量垂直，內積為零。';
+    answer=math(product+equals+mn(dot))+'<small>'+relation+'</small>';
+  }
+  $('answer').innerHTML=answer;
+  draw();
+}
+const svg=$('svg');
+let scale=1, width=0, height=0, drag=null;
+const camera={x:0,y:0,spanX:24,spanY:24,zoom:1};
+const pixel=([x,y])=>[width/2+(x-camera.x)*scale,height/2-(y-camera.y)*scale];
+const world=([x,y])=>[camera.x+(x-width/2)/scale,camera.y-(y-height/2)/scale];
+function zoomBy(factor,anchor=[width/2,height/2]){
+  const before=world(anchor);
+  camera.zoom=clamp(camera.zoom*factor,.15,12);
+  draw();
+  const after=world(anchor);
+  camera.x+=before[0]-after[0];
+  camera.y+=before[1]-after[1];
+  draw();
+}
+function line(a,b,attributes){
+  const [x,y]=pixel(a),[X,Y]=pixel(b);
+  return '<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" '+attributes+'/>';
+}
+function circle(p,r,attributes){
+  const [x,y]=pixel(p);
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attributes+'/>';
+}
+function arrow(to,key){
+  const length=Math.hypot(...to);
+  if(!length) return '';
+  const inset=key==='p'?0:Math.min(length*.25,6/scale);
+  return line(origin,to.map(v=>v*(1-inset/length)),'stroke="'+colors[key]+'" stroke-width="'+(key==='p'?3:5)+'" marker-end="url(#arrow-'+key+')" stroke-linecap="round"');
+}
+function place(id,p,dx,dy){
+  const el=$(id),[x,y]=pixel(p);
+  el.style.visibility=x>=0&&x<=width&&y>=0&&y<=height?"visible":"hidden";
+  el.style.left=clamp(x+dx,2,width-el.offsetWidth-2)+'px';
+  el.style.top=clamp(y+dy,2,height-el.offsetHeight-2)+'px';
+}
+function draw(){
+  width=$('plot').clientWidth;
+  height=$('plot').clientHeight;
+  if(width<40||height<40)return;
+  scale=Math.min((width-30)/camera.spanX,(height-25)/camera.spanY)*camera.zoom;
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  const [left,bottom]=world([0,height]),[right,top]=world([width,0]);
+  let markup='<defs>'+Object.entries(colors).map(([k,c])=>'<marker id="arrow-'+k+'" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="'+c+'"/></marker>').join('')+'</defs>';
+  if(state.grid){
+    const minimum=Math.max(1,32/scale);
+    const power=10**Math.floor(Math.log10(minimum));
+    const step=[1,2,5,10].map(value=>power*value).find(value=>value>=minimum);
+    const [axisX,axisY]=pixel(origin);
+    const labelX=clamp(axisX-8,24,width-5);
+    const labelY=clamp(axisY+17,14,height-5);
+    for(let x=Math.ceil(left/step)*step;x<=right;x+=step){
+      if(!x)continue;
+      const [screenX]=pixel([x,0]);
+      markup+=line([x,bottom],[x,top],'stroke="#e0e8ef"');
+      markup+='<text x="'+screenX+'" y="'+labelY+'" text-anchor="middle" fill="#526478" font-size="13">'+x+'</text>';
+    }
+    for(let y=Math.ceil(bottom/step)*step;y<=top;y+=step){
+      if(!y)continue;
+      const [,screenY]=pixel([0,y]);
+      markup+=line([left,y],[right,y],'stroke="#e0e8ef"');
+      markup+='<text x="'+labelX+'" y="'+(screenY-3)+'" text-anchor="end" fill="#526478" font-size="13">'+y+'</text>';
+    }
+  }
+  markup+=line([left,0],[right,0],'stroke="#798a9c" stroke-width="1.4"')+line([0,bottom],[0,top],'stroke="#798a9c" stroke-width="1.4"');
+  const {angle,det,foot,dot,square}=calculate();
+  const [ax,ay]=state.a,[bx,by]=state.b;
+  const length=Math.sqrt(square);
+  let thetaPoint=null;
+  if(angle!==null && angle>0){
+    const start=Math.atan2(ay,ax), delta=(det<0?-1:1)*angle*Math.PI/180;
+    const radius=Math.min(48,scale*1.4,Math.min(length,Math.hypot(bx,by))*scale*.48);
+    const at=(t,r)=>pixel([r/scale*Math.cos(t),r/scale*Math.sin(t)]);
+    const [x,y]=at(start,radius),[X,Y]=at(start+delta,radius);
+    markup+='<path d="M'+x+' '+y+' A'+radius+' '+radius+' 0 0 '+(delta<0?1:0)+' '+X+' '+Y+'" fill="none" stroke="#526478" stroke-width="2"/>';
+    const middle=start+delta/2;
+    thetaPoint=[Math.cos(middle)*(radius+13)/scale,Math.sin(middle)*(radius+13)/scale];
+  }
+  if(isProjection()&&foot){
+    const u=[ax/length,ay/length];
+    const side=det<0?-1:1;
+    const extent=Math.hypot(Math.max(Math.abs(left),Math.abs(right)),Math.max(Math.abs(bottom),Math.abs(top)));
+    markup+=line(u.map(v=>-v*extent),u.map(v=>v*extent),'stroke="#a79568" stroke-dasharray="5 5"');
+    if(det){
+      markup+=line(state.b,foot,'stroke="#946007" stroke-width="2" stroke-dasharray="6 4"');
+      const size=Math.min(13/scale,Math.hypot(bx-foot[0],by-foot[1])*.45);
+      const along=dot>0?-1:1;
+      const p=foot.map((v,i)=>v+along*u[i]*size);
+      const q=[foot[0]-side*u[1]*size,foot[1]+side*u[0]*size];
+      const corner=p.map((v,i)=>v+q[i]-foot[i]);
+      markup+=line(p,corner,'stroke="#946007" stroke-width="1.6"')+line(corner,q,'stroke="#946007" stroke-width="1.6"');
+    }
+  }
+  markup+=arrow(state.a,'a')+arrow(state.b,'b');
+  if(isProjection()&&foot)markup+=(dot?arrow(foot,'p'):circle(origin,6,'fill="none" stroke="#946007" stroke-width="2"'));
+  const coincide=state.a.every((v,i)=>v===state.b[i]);
+  markup+=circle(origin,3,'fill="#172338"')+
+    circle(state.a,coincide?11:7,'fill="white" stroke="'+colors.a+'" stroke-width="3"')+
+    circle(state.b,7,'fill="white" stroke="'+colors.b+'" stroke-width="3"')+
+    circle(state.a,22,'fill="transparent" data-handle="a"')+
+    circle(state.b,22,'fill="transparent" data-handle="b"');
+  svg.innerHTML=markup;
+  place('labelA',state.a,9,-32);
+  place('labelB',state.b,9,coincide?8:-25);
+  $('labelTheta').hidden=!thetaPoint;
+  if(thetaPoint)place('labelTheta',thetaPoint,-7,-14);
+}
+$('grid').onclick=()=>{state.grid=!state.grid;update();};
+$('project').onclick=()=>{state.projection=!state.projection;update();};
+$('reveal').onclick=()=>{state.reveal=!state.reveal;update();};
+$('reset').onclick=()=>{
+  Object.assign(camera,{x:0,y:0,spanX:24,spanY:24,zoom:1});
+  Object.assign(state,{a:[5,0],b:[4,4],grid:true,projection:false,reveal:false});
+  document.body.dataset.view='auto';
+  update();
+};
+$('switch').onclick=()=>{
+  const current=document.body.dataset.view;
+  document.body.dataset.view=current==='panel'?'graph':current==='graph'?'panel':compact.matches?'panel':'graph';
+  draw();
+};
+$('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+    else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();
+    else alert('請使用瀏覽器的全螢幕功能。');
+  }catch{alert('此視窗無法啟用全螢幕。');}
+};
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕';});
+function plotPoint(event){
+  const box=svg.getBoundingClientRect();
+  return [event.clientX-box.left,event.clientY-box.top];
+}
+svg.addEventListener('wheel',event=>{
+  if(!event.deltaY)return;
+  event.preventDefault();
+  zoomBy(event.deltaY<0?1.12:1/1.12,plotPoint(event));
+},{passive:false});
+svg.addEventListener('pointerdown',event=>{
+  if(drag||event.button!==0)return;
+  const point=plotPoint(event);
+  let handle=event.target.dataset.handle;
+  if(handle){
+    const a=pixel(state.a), b=pixel(state.b);
+    const distance=([x,y])=>Math.hypot(point[0]-x,point[1]-y);
+    // Split a shared hit target vertically so either vector can be moved.
+    handle=a[0]===b[0]&&a[1]===b[1] ? (point[1]<a[1]?'a':'b') :
+      (distance(a)<distance(b)?'a':'b');
+  }
+  const anchor=handle?world(point):null;
+  drag={id:event.pointerId,handle,point,x:camera.x,y:camera.y,
+    offset:handle?state[handle].map((value,i)=>value-anchor[i]):null};
+  svg.classList.toggle('panning',!handle);
+  svg.setPointerCapture(drag.id);
+  event.preventDefault();
+});
+svg.addEventListener('pointermove',event=>{
+  if(event.pointerId!==drag?.id)return;
+  const point=plotPoint(event);
+  if(!drag.handle){
+    camera.x=clamp(drag.x-(point[0]-drag.point[0])/scale,-120,120);
+    camera.y=clamp(drag.y+(point[1]-drag.point[1])/scale,-120,120);
+    draw();
+    return;
+  }
+  state[drag.handle]=world(point).map((value,i)=>clamp(Math.round(value+drag.offset[i]),-coordinateLimit,coordinateLimit));
+  update();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  svg.addEventListener(event,e=>{
+    if(e.pointerId!==drag?.id)return;
+    drag=null;
+    svg.classList.remove('panning');
+  });
+}
+put('labelA',vector('a'));
+put('labelB',vector('b'));
+put('labelTheta',mi('θ'));
+new ResizeObserver(draw).observe($('plot'));
+update();
+</script>
+</body>
+</html>
