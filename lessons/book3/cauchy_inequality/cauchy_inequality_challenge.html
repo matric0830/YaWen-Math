@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>柯西不等式闖關</title>
+<style>
+:root{--ink:#172338;--muted:#526478;--blue:#2456c8;--pink:#b3235d;--gold:#946007;--green:#18794e;--red:#c63535;--bg:#f0f3f5;--line:#dce1e7}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--bg);color:var(--ink);font:clamp(16px,1.45vw,25px)/1.35 system-ui,"Microsoft JhengHei",sans-serif}
+button{font:inherit;min-height:44px;border:1px solid #b9c6d8;border-radius:11px;background:#f6f8fb;color:var(--ink);padding:.35em .75em;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.stage:focus-visible{outline:3px solid #a56b09;outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px clamp(8px,1.4vw,24px);background:var(--ink);color:#fff}
+h1{margin:0;font-size:clamp(24px,3vw,48px);line-height:1.15}
+.top-actions{display:flex;align-items:center;gap:6px}.top-actions button{padding-inline:.58em}
+.modes{display:flex;justify-content:flex-start;gap:7px;padding:6px;background:#fff;border-bottom:1px solid var(--line)}
+.modes button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,1fr);gap:8px;padding:8px;min-height:0}
+.card,.side{background:#fff;border:1px solid var(--line);border-radius:15px;min-width:0;min-height:0}
+.card{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(8px,1.2vw,18px);gap:8px}
+.question-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted)}
+#counter{font-weight:800;color:var(--blue)}
+.stage{position:relative;perspective:1400px;min-height:0;cursor:default;border-radius:13px}
+.stage.ready{cursor:pointer}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s}
+.stage.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:2px solid #d8e1ed;border-radius:13px;background:#fbfcfe;padding:clamp(10px,2vw,28px);overflow:hidden}
+.front{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.prompt{align-self:center;text-align:center;font-size:clamp(20px,2.2vw,38px);min-width:0;line-break:strict}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.choice{min-height:clamp(54px,9vh,88px);background:#fff;font-size:clamp(17px,1.45vw,25px);white-space:normal}
+.choice.correct{background:#daf4e6;border-color:var(--green);color:#0c5c39;font-weight:800}
+.choice.wrong{background:#fde1df;border-color:var(--red);color:#9a2020;font-weight:800}
+.back{transform:rotateY(180deg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+.back-question,.explanation{min-width:0;display:grid;align-content:center;gap:.7em}
+.back-question{border-right:2px dashed #c8d2df;padding-right:14px}.back h2{margin:0;font-size:1.08em;color:var(--blue)}
+.explanation{font-size:clamp(17px,1.5vw,26px)}
+#explanation{line-height:1.7}
+.equation-line{display:inline-block;white-space:nowrap}
+.feedback{min-height:1.8em;text-align:center;font-weight:800}.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.preview-note{font-size:.78em;color:var(--muted);text-align:center}
+.side{padding:clamp(10px,1.25vw,20px);display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px)}
+.side h2{font-size:1.13em;margin:0}.score{display:grid;grid-template-columns:1fr 1fr;gap:7px}.score div{background:#eef3f9;border-radius:10px;padding:.45em;text-align:center}.score strong{font-size:1.35em;color:var(--blue)}
+.progress{height:16px;background:#dbe4ef;border-radius:99px;overflow:hidden}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),#5c86e6);transition:width .3s}
+.tip{background:#fff8df;border-left:5px solid var(--gold);border-radius:8px;padding:.65em;font-size:.88em}.side-actions{display:grid;gap:7px}.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+dialog{width:min(92vw,38em);border:1px solid var(--line);border-radius:15px;padding:clamp(14px,2vw,28px);color:var(--ink)}dialog::backdrop{background:#17233888}dialog h2{margin-top:0}.rules li{margin:.45em 0}dialog form{text-align:right}
+mjx-container{margin:.12em!important}
+@media(max-width:760px) and (orientation:portrait){
+ body{font-size:clamp(14px,3.5vw,19px)}header{padding-block:5px}h1{font-size:clamp(22px,6vw,30px)}.modes{gap:4px;padding:4px}.modes button{padding-inline:.45em}
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:5px;padding:5px}.side{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;padding:6px;gap:6px}.side h2,.tip{display:none}.score{grid-column:1}.progress-wrap{grid-column:2}.side-actions{grid-column:3;margin:0}.stage{min-height:0}.face{padding:9px}.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.choice{min-height:48px}.back{grid-template-columns:1fr;gap:7px}.back-question{border-right:0;border-bottom:2px dashed #c8d2df;padding:0 0 7px}.explanation{font-size:.96em}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body{font-size:clamp(13px,3.4vh,18px)}header,.modes{padding-block:3px}h1{font-size:clamp(21px,7vh,32px)}main{padding:4px;gap:4px;grid-template-columns:minmax(0,3.3fr) minmax(190px,1fr)}.card,.side{border-radius:10px}.card{padding:6px;gap:4px}.face{padding:8px}.choice{min-height:44px}.side{padding:7px;gap:5px}.tip{font-size:.78em;padding:.4em}.feedback{min-height:1.4em}
+}
+.choices.coordinate-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.coordinate-options .choice{min-width:0;font-size:clamp(13px,1.4vw,24px);padding-inline:.25em}
+.coordinate-options mjx-container{margin-inline:0!important}
+.question-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.question-nav button{padding-inline:.3em;min-width:0}
+#practiceNameField{font-size:.85em}
+#practiceName{display:block;width:100%;min-width:0;font:inherit;padding:.3em .45em;border:1px solid var(--line);border-radius:6px}
+#roundResult{white-space:pre-line;overflow-wrap:anywhere;font-size:.85em}
+@media(max-width:760px) and (orientation:portrait){#practiceNameField{grid-column:1/-1}}
+@media(max-width:1024px) and (orientation:portrait){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:5px;padding:5px}
+ .side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;padding:6px}
+ .side h2{display:none}
+ .score{grid-column:1;gap:4px}
+ .score div{padding:2px .5em}
+ .score br{display:none}
+ .score strong{margin-inline-start:.3em;font-size:1em}
+ .progress-wrap{grid-column:2}
+ .progress{height:8px}
+ .side .side-actions{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #practiceNameField:not([hidden]){grid-column:1/-1;display:flex;align-items:center;gap:8px}
+ #practiceNameField[hidden]{display:none}
+ .front{gap:7px}
+ .top-actions button{white-space:nowrap}
+ .back-question,.explanation{align-content:start}
+}
+@media(max-width:600px) and (orientation:portrait){
+ h1{font-size:clamp(17px,5vw,24px)}
+ .top-actions button{padding-inline:.35em;font-size:.86em}
+ .card{gap:4px;padding:6px}
+ .prompt{font-size:clamp(16px,4.4vw,22px)}
+ .choice{min-height:44px}
+ .feedback{font-size:.9em;min-height:1.4em}
+}
+@media(max-width:720px) and (orientation:landscape),(max-height:440px) and (orientation:landscape){
+ .side h2{display:none}
+ .score br{display:none}
+ .score strong{margin-inline-start:.3em;font-size:1em}
+ .score div{padding:3px}
+ .progress{height:8px}
+ .prompt{font-size:clamp(15px,4.8dvh,22px)}
+ .front{gap:4px}
+}
+.face{overflow:auto}
+@media(max-width:1100px),(max-height:600px){
+ #roundResult:not([hidden]){position:fixed;z-index:10;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,26em);max-height:90dvh;overflow:auto;padding:1em;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 0 0 100vmax #17233877}
+ #roundResult button{display:block;margin:.7em auto 0}
+}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']]},svg:{fontCache:'global'}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<header>
+  <h1>柯西不等式闖關</h1>
+  <div class="top-actions"><button id="soundBtn" aria-pressed="true">🔊 音效</button><button id="fullBtn">全螢幕</button></div>
+</header>
+<nav class="modes" aria-label="闖關模式">
+  <button data-mode="basic" aria-pressed="true">基礎練習</button>
+  <button data-mode="challenge" aria-pressed="false">例題練習</button>
+</nav>
+<main>
+  <section class="card" aria-label="題目卡">
+    <div class="question-head"><span id="counter">第 1 關／共 5 關</span><span id="modeLabel">基礎練習</span></div>
+    <div id="stage" class="stage" tabindex="0" role="button" aria-label="作答後可翻面查看詳解" aria-disabled="true">
+      <div class="inner">
+        <section class="face front">
+          <div id="prompt" class="prompt">下列何者為柯西不等式的向量形式？</div>
+          <div id="choices" class="choices">
+            <button class="choice">|a⃗ · b⃗| ≤ |a⃗||b⃗|</button>
+            <button class="choice">|a⃗ · b⃗| ≥ |a⃗||b⃗|</button>
+            <button class="choice">a⃗ · b⃗ = |a⃗||b⃗|</button>
+            <button class="choice">|a⃗ + b⃗| = |a⃗| + |b⃗|</button>
+          </div>
+        </section>
+        <section class="face back">
+          <div class="back-question"><h2>題目回顧</h2><div id="backPrompt">下列何者為柯西不等式的向量形式？</div></div>
+          <div class="explanation"><h2>解題關鍵</h2><div id="explanation">由 a⃗ · b⃗ = |a⃗||b⃗| cos θ，且 |cos θ| ≤ 1，可得 |a⃗ · b⃗| ≤ |a⃗||b⃗|。</div></div>
+        </section>
+      </div>
+    </div>
+    <div id="feedback" class="feedback">請選擇答案</div>
+    <div id="previewNote" class="preview-note">若選項無法點選，請下載後以 Safari 或 Chrome 開啟完整互動功能。</div>
+  </section>
+  <aside class="side" aria-label="完成狀況">
+    <h2>完成狀況</h2>
+    <div class="score"><div>答對<br><strong id="correctCount">0</strong></div><div>已答<br><strong id="answeredCount">0</strong></div></div>
+    <div class="progress-wrap"><div id="progressText">進度 0／5</div><div class="progress"><div id="progressBar"></div></div></div>
+    <div class="side-actions"><label id="practiceNameField">姓名<input id="practiceName" type="text" maxlength="40" autocomplete="name"></label><div class="question-nav"><button id="prevBtn" disabled>上一題</button><button id="nextBtn" class="primary" disabled>下一題</button></div><button id="restartBtn">重新開始</button><div id="roundResult" class="feedback ok" role="status" hidden></div></div>
+  </aside>
+</main>
+<script>
+'use strict';
+const banks={
+basic:[
+ {q:'下列何者為柯西不等式的向量形式？',o:['$|\\vec a\\cdot\\vec b|\\le |\\vec a||\\vec b|$','$|\\vec a\\cdot\\vec b|\\ge |\\vec a||\\vec b|$','$\\vec a\\cdot\\vec b=|\\vec a||\\vec b|$','$|\\vec a+\\vec b|=|\\vec a|+|\\vec b|$'],a:0,e:'由 $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$，且 $|\\cos\\theta|\\le1$，所以 $|\\vec a\\cdot\\vec b|\\le|\\vec a||\\vec b|$。'},
+ {layout:'coordinate',q:'下列何者為柯西不等式的坐標形式？',
+ o:['$(a_1^2+a_2^2)(b_1^2+b_2^2)\\le(a_1b_1+a_2b_2)^2$','$(a_1^2+a_2^2)(b_1^2+b_2^2)\\ge(a_1b_1+a_2b_2)^2$','$(a_1^2+a_2^2)(b_1^2+b_2^2)=(a_1b_1+a_2b_2)^2$','$(a_1^2+a_2^2)+(b_1^2+b_2^2)\\ge(a_1b_1+a_2b_2)^2$'],
+ a:1,e:'平方後，左邊是兩向量長度平方的乘積，右邊是內積的平方。左邊大於或等於右邊。'}
+],
+challenge:[]};
+const calculation={max:[],min:[],range:[]};
+for(const [x,y] of [[2,7],[3,4],[4,5],[2,9],[3,6],[5,7]]){
+ const product=x*y;
+ const dot='\\vec a\\cdot\\vec b';
+ const given='若 $|\\vec a|='+x+'$、$|\\vec b|='+y+'$，則 $'+dot+'$ 的';
+ const bound='-'+product+'\\le '+dot+'\\le '+product;
+ for(const sign of [1,-1]){
+  const kind=sign===1?'max':'min';
+  const target=sign===1?'最大值':'最小值';
+  const direction=sign===1?'同向':'反向';
+  const values=[product,-product,x+y,-(x+y)];
+  const shift=(x+y+(sign===1?0:1))%4;
+  const options=values.slice(shift).concat(values.slice(0,shift));
+  calculation[kind].push({
+   q:given+target+'為何？',o:options.map(value=>'$'+value+'$'),a:options.indexOf(sign*product),
+   e:'由柯西不等式，$'+bound+'$。兩向量'+direction+'時，取得'+target+' $'+sign*product+'$。'
+  });
+ }
+ calculation.range.push({
+  q:given+'範圍為何？',
+  o:['$0\\le '+dot+'\\le '+product+'$','$'+bound+'$','$-'+product+'<'+dot+'<'+product+'$','$-'+(x+y)+'\\le '+dot+'\\le '+(x+y)+'$'],
+  a:1,e:'兩向量長度的乘積為 $'+product+'$，因此 $'+bound+'$。同向或反向時分別取得兩個端點。'
+ });
+}
+let previousBasic=[],round=[];
+const divisor=(a,b)=>b?divisor(b,a%b):Math.abs(a);
+const frac=(numerator,denominator)=>{
+ const common=divisor(numerator,denominator);
+ numerator/=common;denominator/=common;
+ if(denominator===1)return String(numerator);
+ return (numerator<0?'-':'')+'\\frac{'+Math.abs(numerator)+'}{'+denominator+'}';
+};
+const negateTex=value=>value.startsWith('-')?value.slice(1):'-'+value;
+const signedTerm=(coefficient,variable,first=false)=>{
+ if(!coefficient)return '';
+ const sign=coefficient<0?'-':first?'':'+';
+ const absolute=Math.abs(coefficient);
+ return sign+(absolute===1?'':absolute)+variable;
+};
+function constraintQuestion(variables,p,q,c){
+ const [x,y]=variables,denominator=p*p+q*q;
+ const expression=signedTerm(p,x,true)+signedTerm(q,y);
+ const minimum=frac(c*c,denominator);
+ const pair=[frac(c*p,denominator),frac(c*q,denominator)];
+ const pairText='('+pair.join(',')+')';
+ const options=[
+  '$'+minimum+',\\quad ('+x+','+y+')='+pairText+'$',
+  '$'+c*c+',\\quad ('+x+','+y+')='+pairText+'$',
+  '$'+minimum+',\\quad ('+x+','+y+')=('+negateTex(pair[0])+','+negateTex(pair[1])+')$',
+  '$'+denominator+',\\quad ('+x+','+y+')=('+pair[1]+','+pair[0]+')$'
+ ];
+ return {kind:'linearMin',layout:'coordinate',q:'已知 $'+x+','+y+'$ 為實數，若 $'+expression+'='+c+'$，則 $'+x+'^2+'+y+'^2$ 的最小值及此時數對 $('+x+','+y+')$ 為何？',o:options,a:0,e:'由 $('+expression+')^2\\le('+Math.abs(p)+'^2+'+Math.abs(q)+'^2)('+x+'^2+'+y+'^2)$，<br>得 $'+x+'^2+'+y+'^2\\ge '+minimum+'$。<br>等號成立時，$('+x+','+y+')='+pairText+'$。'};
+}
+function circleQuestion(variables,m,n,sum,maximum,pair,isMinimum=false){
+ const target=isMinimum?'最小值':'最大值';
+ const value=isMinimum?negateTex(maximum):maximum;
+ if(isMinimum)pair=pair.map(negateTex);
+ const [x,y]=variables,coefficient=m*m+n*n;
+ const expression=signedTerm(m,x,true)+signedTerm(n,y);
+ const pairText='('+pair.join(',')+')';
+ const opposite='('+negateTex(pair[0])+','+negateTex(pair[1])+')';
+ const options=[
+  '$'+value+',\\quad ('+x+','+y+')='+pairText+'$',
+  '$'+value+',\\quad ('+x+','+y+')='+opposite+'$',
+  '$'+negateTex(value)+',\\quad ('+x+','+y+')='+pairText+'$',
+  '$'+sum+',\\quad ('+x+','+y+')=('+pair[1]+','+pair[0]+')$'
+ ];
+ return {kind:isMinimum?'circleMin':'circleMax',layout:'coordinate',q:'已知 $'+x+','+y+'$ 為實數，若 $'+x+'^2+'+y+'^2='+sum+'$，則 $'+expression+'$ 的'+target+'及此時數對 $('+x+','+y+')$ 為何？',o:options,a:0,e:'由 $('+expression+')^2\\le('+Math.abs(m)+'^2+'+Math.abs(n)+'^2)('+x+'^2+'+y+'^2)='+coefficient+'\\times'+sum+'$，<br>得 $-'+maximum+'\\le '+expression+'\\le '+maximum+'$，故'+target+'為 $'+value+'$。<br>等號成立時，$('+x+','+y+')='+pairText+'$。'};
+}
+const constraintCases=[
+ [['a','b'],1,2,8],[['x','y'],2,-1,5],[['a','b'],1,1,6],[['x','y'],3,4,10],[['a','b'],2,3,13],
+ [['x','y'],1,-2,7],[['a','b'],3,-1,8],[['x','y'],2,1,9],[['a','b'],4,-3,15],[['x','y'],1,3,10],
+ [['a','b'],2,-3,12],[['x','y'],3,2,7],[['a','b'],4,1,17],[['x','y'],1,-1,5],[['a','b'],2,5,10]
+];
+for(const data of constraintCases)banks.challenge.push(constraintQuestion(...data));
+banks.challenge.push(
+ circleQuestion(['a','b'],2,-3,8,'2\\sqrt{26}',['\\frac{4\\sqrt{26}}{13}','-\\frac{6\\sqrt{26}}{13}']),
+ circleQuestion(['x','y'],3,4,12,'10\\sqrt3',['\\frac{6\\sqrt3}{5}','\\frac{8\\sqrt3}{5}'],true)
+);
+const circleCases=[
+ [['a','b'],1,2,5,1],[['x','y'],2,-3,13,1],[['a','b'],3,4,100,2],[['x','y'],1,-1,8,2],
+ [['a','b'],4,3,25,1],[['x','y'],5,12,169,1],[['a','b'],1,3,40,2],[['x','y'],2,5,116,2],
+ [['a','b'],3,-2,52,2],[['x','y'],4,-1,68,2],[['a','b'],1,4,153,3],[['x','y'],2,1,45,3],
+ [['a','b'],3,1,90,3]
+];
+for(const [index,[variables,m,n,sum,scale]] of circleCases.entries()){
+ const lengthSquare=m*m+n*n;
+ banks.challenge.push(circleQuestion(variables,m,n,sum,String(scale*lengthSquare),[String(scale*m),String(scale*n)],index%2===1));
+}
+let previousPractice=[];
+const labels={basic:'基礎練習',challenge:'例題練習'};
+const $=id=>document.getElementById(id);
+let mode='basic',index=0,answered=false,correct=0,attempted=0,sound=true;
+let responses=[];
+let startedAt,completedAt,completedName;
+const formatTime=date=>new Intl.DateTimeFormat('zh-TW',{
+ year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+}).format(date);
+function typeset(nodes){if(window.MathJax?.typesetPromise)return MathJax.typesetPromise(nodes);}
+function wrapExplanation(text){
+ return text.replace(/\$([^$]+)\$/g,(_, formula)=>{
+  const parts=formula.split(/(?==|\\(?:le|ge|ne|approx)(?![a-z]))/);
+  return parts.map((part,index)=>'$'+(index?'{}':'')+part+'$').join('<wbr>');
+ });
+}
+function render(){
+ $('previewNote').hidden=true;
+ const item=round[index];answered=false;$('stage').className='stage';$('stage').setAttribute('aria-disabled','true');
+ $('counter').textContent=`第 ${index+1} 關／共 ${round.length} 關`;$('modeLabel').textContent=labels[mode];
+ const prompt=item.q.split(/(\$[^$]*\$)/).map((part,i)=>i%2?part:part.replaceAll('，','，<wbr>').replaceAll('、','、<wbr>')).join('');
+ $('prompt').innerHTML=prompt;$('backPrompt').innerHTML=prompt;
+ const explanation=$('explanation');
+ equationObserver.disconnect();
+ if(item.kind==='circleMin'||item.kind==='circleMax'){
+  const [equation,...steps]=item.e.split('<br>');
+  explanation.innerHTML='<span class="equation-line">'+equation+'</span><br>'+wrapExplanation(steps.join('<br>'));
+  equationObserver.observe(explanation);
+  equationObserver.observe(explanation.firstElementChild);
+ }else{
+  explanation.innerHTML=wrapExplanation(item.e);
+ }
+ const coordinateOptions=item.layout==='coordinate';
+ $('choices').classList.toggle('coordinate-options',coordinateOptions);
+ $('choices').replaceChildren(...item.o.map((text,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=coordinateOptions?wrapExplanation(text):text;b.onclick=e=>{e.stopPropagation();answer(i,b)};return b;}));
+ $('feedback').className='feedback';$('feedback').textContent='請選擇答案';$('nextBtn').disabled=true;$('nextBtn').textContent=index===round.length-1?'查看結果':'下一題';$('prevBtn').disabled=index===0;
+ const savedChoice=responses[index];
+ if(savedChoice!==undefined)answer(savedChoice,$('choices').children[savedChoice],true);
+ updateScore();typeset([$('prompt'),$('backPrompt'),$('explanation'),$('choices')]);
+}
+function answer(choice,button,reviewing=false){
+ if(answered)return;answered=true;if(!reviewing){responses[index]=choice;attempted++;}const item=round[index];const buttons=[...document.querySelectorAll('.choice')];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.a)b.classList.add('correct')});
+ const ok=choice===item.a;if(ok){if(!reviewing)correct++;$('feedback').className='feedback ok';$('feedback').textContent='答對了！點題目卡查看詳解';if(!reviewing)tone(660)}else{button.classList.add('wrong');$('feedback').className='feedback no';$('feedback').textContent='再看一次關鍵條件，點題目卡查看詳解';if(!reviewing)tone(220)}
+ $('stage').classList.add('ready');$('stage').setAttribute('aria-disabled','false');$('nextBtn').disabled=false;updateScore();
+}
+function flip(){if(!answered)return;$('stage').classList.toggle('flipped')}
+function updateScore(){const total=round.length;$('correctCount').textContent=correct;$('answeredCount').textContent=attempted;$('progressText').textContent=`進度 ${attempted}／${total}`;$('progressBar').style.width=`${attempted/total*100}%`}
+function next(){
+ if(!answered)return;
+ if(index<round.length-1){index++;render();return;}
+ const rate=Math.round(correct/round.length*100);
+ const lines=[`完成！本回合答對 ${correct} 題，正確率 ${rate}%`];
+ if(!completedAt){
+  completedAt=new Date();
+  completedName=$('practiceName').value.trim()||'未填寫';
+ }
+ const seconds=Math.max(0,Math.floor((completedAt-startedAt)/1000));
+ lines.push(`姓名：${completedName}`,`開始：${formatTime(startedAt)}`,`結束：${formatTime(completedAt)}`,`用時：${Math.floor(seconds/60)} 分 ${seconds%60} 秒`);
+ $('feedback').textContent='';
+ $('roundResult').hidden=false;
+ $('roundResult').textContent=lines.join('\n');
+ if(matchMedia('(max-width:1100px),(max-height:600px)').matches){
+  const close=document.createElement('button');
+  close.textContent='關閉結果';
+  close.onclick=()=>{
+   $('roundResult').hidden=true;
+   $('nextBtn').disabled=false;
+   $('nextBtn').focus();
+  };
+  $('roundResult').append(close);
+  close.focus();
+ }
+ $('nextBtn').disabled=true;
+}
+function shuffled(items){
+ const result=[...items];
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+function shuffleOptions(question){
+ const options=shuffled(question.o);
+ const answer=question.o[question.a];
+ return {...question,o:options,a:options.indexOf(answer)};
+}
+function restart(){
+ startedAt=new Date();
+ completedAt=null;
+ completedName='';
+ if(mode==='basic'){
+  const [vector,coordinate]=banks.basic;
+  const draw=kind=>{
+   const pool=calculation[kind].filter(item=>!previousBasic.includes(item));
+   return pool[Math.floor(Math.random()*pool.length)];
+  };
+  round=shuffled([shuffleOptions(vector),draw('max'),draw('min'),draw('range'),shuffleOptions(coordinate)]);
+  previousBasic=round;
+ }else if(mode==='challenge'){
+  const pool=banks.challenge.filter(item=>!previousPractice.includes(item.q));
+  const required=['circleMax','circleMin','linearMin'];
+  const selected=required.map(kind=>shuffled(pool.filter(item=>item.kind===kind))[0]);
+  const remaining=pool.filter(item=>!selected.includes(item));
+  const extraKind=shuffled(required)[0];
+  const extra=shuffled(remaining.filter(item=>item.kind===extraKind))[0];
+  round=shuffled([...selected,extra]).map(shuffleOptions);
+  previousPractice=round.map(item=>item.q);
+ }
+ $('roundResult').hidden=true;
+ index=0;correct=0;attempted=0;responses=[];render();
+}
+function setMode(nextMode){mode=nextMode;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));restart()}
+function tone(frequency){if(!sound)return;try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=frequency;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch{}}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('stage').onclick=flip;$('stage').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&answered){e.preventDefault();flip()}};
+$('prevBtn').onclick=()=>{if(index>0){index--;$('roundResult').hidden=true;render();}};
+$('nextBtn').onclick=next;$('restartBtn').onclick=restart;
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').textContent=sound?'🔊 音效':'🔇 靜音'};
+$('fullBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+document.addEventListener('fullscreenchange',()=>{$('fullBtn').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕'});
+// 題目必須立即出現，不等待外部數學排版程式載入。
+const equationObserver=new ResizeObserver(()=>{
+ const container=$('explanation');
+ const line=container.querySelector('.equation-line');
+ if(!line||!line.offsetWidth||!container.clientWidth)return;
+ const current=parseFloat(getComputedStyle(line).fontSize);
+ const base=parseFloat(getComputedStyle(container).fontSize);
+ const fitted=Math.min(base,Math.floor(current*(container.clientWidth-2)/line.getBoundingClientRect().width*10)/10);
+ if(fitted>0&&Math.abs(current-fitted)>.11)line.style.fontSize=fitted+'px';
+});
+restart();
+</script>
+</body>
+</html>
