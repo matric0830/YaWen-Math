@@ -101,6 +101,11 @@ topic("058", "弧度量", { href: "lessons/book3/radian/index.html", status: "pr
       topic("104", "乘法反矩陣"), topic("105", "轉移矩陣"), topic("106", "數A - 平面上的線性變換"),
       topic("107", "數A - 推移矩陣"), topic("108", "數A - 旋轉矩陣"), topic("109", "數A - 鏡射矩陣")
     ]}
+  ],
+  review: [
+    { title: "個人複習工具", lessons: [
+      { id: "review-mistake-notebook", number: "複習工具", title: "智能錯題本", href: "lessons/review/mistake_notebook/index.html", status: "practice", tags: ["間隔複習", "Google 登入"] }
+    ]}
   ]
 };
 
@@ -161,7 +166,8 @@ function chaptersFor(categoryId) {
 }
 
 function shouldShowChapterTabs(categoryId) {
-  return categoryId !== "teacher" && categoryId !== "junior";
+  return categoryId !== "teacher" && categoryId !== "junior" &&
+    (categoryId !== "review" || chaptersFor(categoryId).length > 1);
 }
 
 function renderCategory(categoryId) {
